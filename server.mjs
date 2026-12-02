@@ -62,7 +62,7 @@ app.post(
     try {
       const live = await client.live.create({
         session: {
-          model: "gpt-live-1",
+          model: "gpt-live-1.1",
 
           // Explicitly pin the GPT-Live voice instead of relying
           // on the platform default.
