@@ -1,5 +1,6 @@
 import cors from "cors";
 import { handwashingInstructions, handwashingPurpose } from "./handwashing.mjs";
+import { handwritingInstructions, handwritingPurpose } from "./handwriting.mjs";
 import express from "express";
 import OpenAI from "openai";
 
@@ -61,6 +62,10 @@ app.post(
     }
 
     const handwash = req.query.purpose === handwashingPurpose;
+    const writing = req.query.purpose === handwritingPurpose;
+    if (writing && !/^m=video /m.test(browserSdp)) {
+      return res.status(400).json({ error: "missing_video_offer" });
+    }
     if (handwash && process.env.HANDWASH_LIVE !== "true") {
       return res.status(403).json({ error: "handwashing_live_disabled" });
     }
@@ -81,7 +86,8 @@ app.post(
             },
           },
 
-          instructions: handwash ? handwashingInstructions(req.query.lang) : `
+          instructions: writing ? handwritingInstructions(req.query.lang) :
+            handwash ? handwashingInstructions(req.query.lang) : `
 You are the voice interface for the OCD Homework Assistant.
 
 ROLE AND SCOPE
@@ -556,6 +562,7 @@ When uncertain, delegate.
       });
 
       res.json({
+        ...(writing ? { purpose: handwritingPurpose } : {}),
         ...(handwash ? { purpose: handwashingPurpose } : {}),
         session: live.session,
         transport: live.transport,
