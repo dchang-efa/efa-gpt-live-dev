@@ -76,3 +76,9 @@ channel only. Camera frames stay local. The client supplies selected
 HANDWASH_OBSERVATION_V1 updates and handles current visibility queries.
 The original handwashing-v2 role still requires a camera offer.
 Run `node --test` before deploying the service ahead of the web client.
+
+### Toothbrushing
+
+The same HANDWASH_LIVE setting covers toothbrushing-v1 (video required)
+and toothbrushing-voice-v1 (only audio and data). The latter receives
+TOOTHBRUSH_OBSERVATION_V1 updates about visibility, proximity and motion.
