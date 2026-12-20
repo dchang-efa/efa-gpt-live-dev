@@ -67,3 +67,12 @@ fetch(process.env.REACT_APP_GPT_LIVE_SESSION_URL!, ...)
 ```
 
 Do not hardcode the Render hostname into the React application.
+
+### Handwashing voice
+
+The existing HANDWASH_LIVE setting controls both handwashing roles.
+Use purpose=handwashing-voice-v1 with microphone audio and a WebRTC data
+channel only. Camera frames stay local. The client supplies selected
+HANDWASH_OBSERVATION_V1 updates and handles current visibility queries.
+The original handwashing-v2 role still requires a camera offer.
+Run `node --test` before deploying the service ahead of the web client.

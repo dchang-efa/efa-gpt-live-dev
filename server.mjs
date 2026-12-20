@@ -1,5 +1,6 @@
 import cors from "cors";
 import { handwashingInstructions, handwashingPurpose } from "./handwashing.mjs";
+import { handwashingVoicePurpose, voiceOfferError } from "./handwashingVoice.mjs";
 import { handwritingInstructions, handwritingPurpose } from "./handwriting.mjs";
 import express from "express";
 import OpenAI from "openai";
@@ -62,12 +63,20 @@ app.post(
     }
 
     const handwash = req.query.purpose === handwashingPurpose;
+    const voiceOnly = req.query.purpose === handwashingVoicePurpose;
     const writing = req.query.purpose === handwritingPurpose;
+    if (req.query.purpose !== undefined && !writing && !handwash && !voiceOnly) {
+      return res.status(400).json({ error: "unknown_session_purpose" });
+    }
     if (writing && !/^m=video /m.test(browserSdp)) {
       return res.status(400).json({ error: "missing_video_offer" });
     }
-    if (handwash && process.env.HANDWASH_LIVE !== "true") {
+    if ((handwash || voiceOnly) && process.env.HANDWASH_LIVE !== "true") {
       return res.status(403).json({ error: "handwashing_live_disabled" });
+    }
+    if (voiceOnly) {
+      const error = voiceOfferError(browserSdp);
+      if (error) return res.status(400).json({ error });
     }
     if (handwash && !/^m=video /m.test(browserSdp)) {
       return res.status(400).json({ error: "missing_video_offer" });
@@ -87,7 +96,7 @@ app.post(
           },
 
           instructions: writing ? handwritingInstructions(req.query.lang) :
-            handwash ? handwashingInstructions(req.query.lang) : `
+            (handwash || voiceOnly) ? handwashingInstructions(req.query.lang, voiceOnly) : `
 You are the voice interface for the OCD Homework Assistant.
 
 ROLE AND SCOPE
@@ -561,7 +570,11 @@ When uncertain, delegate.
         },
       });
 
+      if (voiceOnly && voiceOfferError(live.transport?.sdp)) {
+        return res.status(502).json({ error: "invalid_voice_answer" });
+      }
       res.json({
+        ...(voiceOnly ? { purpose: handwashingVoicePurpose } : {}),
         ...(writing ? { purpose: handwritingPurpose } : {}),
         ...(handwash ? { purpose: handwashingPurpose } : {}),
         session: live.session,
