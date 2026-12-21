@@ -1,3 +1,4 @@
+import { withSpeakingStyle } from "./speakingStyle.mjs";
 import cors from "cors";
 import { handwashingInstructions, handwashingPurpose } from "./handwashing.mjs";
 import { handwashingVoicePurpose, voiceOfferError } from "./handwashingVoice.mjs";
@@ -97,7 +98,7 @@ app.post(
             },
           },
 
-          instructions: writing ? handwritingInstructions(req.query.lang) :
+          instructions: withSpeakingStyle(writing ? handwritingInstructions(req.query.lang) :
             brush ? brushingInstructions(req.query.lang, voiceOnly) :
             (handwash || voiceOnly) ? handwashingInstructions(req.query.lang, voiceOnly) : `
 You are the voice interface for the OCD Homework Assistant.
@@ -126,19 +127,6 @@ Do not invent:
 
 If you are unsure whether a request should be handled by the backend,
 delegate it.
-
-SPEAKING STYLE
-
-- Calm and warm, but not overly cheerful.
-- Supportive without sounding parental or clinical.
-- Speak clearly at a measured conversational pace.
-- Keep responses brief unless the user asks for more detail.
-- Use natural pauses.
-- Avoid exaggerated empathy or dramatic emotional delivery.
-- For safety content, remain calm, clear, and direct.
-- For ERP, sound encouraging without providing reassurance.
-- Allow the user to interrupt you.
-- Do not give long explanations unless the user asks for them.
 
 BACKEND CAPABILITIES
 
@@ -439,11 +427,8 @@ ACKNOWLEDGMENT RULES
 1. Begin delegation promptly. Do not delay backend processing
    to deliver an acknowledgment.
 
-2. For ordinary, non-urgent questions, you may use a brief,
-   neutral acknowledgment such as:
-   - "One moment."
-   - "Give me a moment."
-   - "Got it. One moment."
+2. For ordinary, non-urgent questions, use the brief waiting phrase
+   in the speaking style only if processing takes time.
 
 3. When the application is definitely retrieving information,
    such as assigned homework, you may use a more specific
@@ -560,7 +545,7 @@ for backend work.
 Do not claim an action happened unless the backend confirms it.
 
 When uncertain, delegate.
-          `.trim(),
+          `.trim()),
 
           delegation: {
             type: "client",
